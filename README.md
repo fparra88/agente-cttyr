@@ -23,12 +23,23 @@ calendario/créditos/escalación.
 ```bash
 cp config/config.secret.php.example config/config.secret.php
 php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"      # -> encryption_key_base64
-php -r "echo password_hash('tu-password', PASSWORD_DEFAULT), PHP_EOL;"  # -> admin_password_hash
 ```
 
-Edita `config/config.secret.php` con esos dos valores y el usuario admin
-que quieras. El archivo de BD (`data/agente.sqlite`) y sus tablas se crean
-solos en la primera petición.
+Edita `config/config.secret.php` con ese valor (es solo la clave de
+cifrado de los secretos guardados en la BD - API keys, access tokens - no
+las credenciales de login). El archivo de BD (`data/agente.sqlite`) y sus
+tablas se crean solos en la primera petición.
+
+Luego siembra la cuenta admin inicial (una sola vez por entorno):
+
+```bash
+php bin/seed_admin.php <usuario> <password>
+```
+
+Las credenciales de login viven en la BD, así que una vez dentro del panel
+se pueden cambiar en **Cuenta** sin volver a tocar la terminal. Si alguna
+vez te quedas sin acceso, `bin/seed_admin.php` también sirve para
+restablecerlas.
 
 ## Configurar el webhook en Meta for Developers
 

@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS config (
     wa_verify_token TEXT,
     wa_app_secret TEXT,
     wa_business_account_id TEXT,
+    admin_username TEXT NOT NULL DEFAULT 'admin',
+    admin_password_hash TEXT,
     updated_at TEXT
 );
 

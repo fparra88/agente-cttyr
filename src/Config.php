@@ -34,8 +34,26 @@ class Config {
             'wa_verify_token' => '',
             'wa_app_secret' => '',
             'wa_business_account_id' => '',
+            'admin_username' => 'admin',
+            'admin_password_hash' => null,
             'updated_at' => null,
         );
+    }
+
+    /**
+     * Update the admin login credentials. Separate from save() since this
+     * has its own validation flow (current password required) and is
+     * submitted from a different form (account.php, not settings.php).
+     */
+    public static function updateCredentials(PDO $db, $newUsername, $newPasswordHash) {
+        // INSERT ... ON CONFLICT so this also works as the very first write
+        // to a brand new DB (e.g. the deploy-time admin seed script), not
+        // just as an update to an already-existing row.
+        $stmt = $db->prepare(
+            'INSERT INTO config (id, admin_username, admin_password_hash) VALUES (1, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET admin_username = excluded.admin_username, admin_password_hash = excluded.admin_password_hash'
+        );
+        $stmt->execute(array(trim((string) $newUsername), $newPasswordHash));
     }
 
     /**

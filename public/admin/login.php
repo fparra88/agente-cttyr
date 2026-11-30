@@ -5,7 +5,8 @@ Auth::start();
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $ok = Auth::attemptLogin($_POST['username'] ?? '', $_POST['password'] ?? '', $GLOBALS['app_secrets']);
+    $config = Config::getCurrent($GLOBALS['db']);
+    $ok = Auth::attemptLogin($_POST['username'] ?? '', $_POST['password'] ?? '', $config);
     if ($ok) {
         header('Location: settings.php');
         exit;

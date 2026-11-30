@@ -31,6 +31,7 @@ if ($conversationId) {
     <nav>
         <a href="settings.php">Configuración</a>
         <a href="conversations.php">Conversaciones</a>
+        <a href="account.php">Cuenta</a>
         <a href="logout.php">Salir</a>
     </nav>
 </header>

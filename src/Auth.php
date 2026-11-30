@@ -1,6 +1,8 @@
 <?php
 /**
- * Single-admin session login. No multi-user model needed for this service.
+ * Single-admin session login. Credentials live in the config table (one
+ * row, like the rest of this service's settings) so they can be changed
+ * from the admin panel itself instead of only via a file edited over SSH.
  */
 class Auth {
 
@@ -22,11 +24,15 @@ class Auth {
         }
     }
 
-    public static function attemptLogin($username, $password, array $secrets) {
+    /**
+     * @param array $config the current config row (needs admin_username, admin_password_hash)
+     */
+    public static function attemptLogin($username, $password, array $config) {
         self::start();
-        $validUsername = $secrets['admin_username'];
-        $validHash = $secrets['admin_password_hash'];
-        if (hash_equals($validUsername, (string) $username) && password_verify((string) $password, $validHash)) {
+        if (empty($config['admin_password_hash'])) {
+            return false;
+        }
+        if (hash_equals($config['admin_username'], (string) $username) && password_verify((string) $password, $config['admin_password_hash'])) {
             session_regenerate_id(true);
             $_SESSION['admin_authenticated'] = true;
             return true;

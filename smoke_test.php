@@ -67,4 +67,16 @@ assert($history[0]['role'] === 'user');
 assert($history[1]['role'] === 'assistant');
 echo "6. ConversationStore OK\n";
 
+// Admin credentials: seed, log in, change, log in with the new ones.
+Config::updateCredentials($db, 'admin', password_hash('initialpw123', PASSWORD_DEFAULT));
+$cfg = Config::getCurrent($db);
+assert(Auth::attemptLogin('admin', 'initialpw123', $cfg) === true);
+assert(Auth::attemptLogin('admin', 'wrongpassword', $cfg) === false);
+
+Config::updateCredentials($db, 'newadmin', password_hash('newpassword456', PASSWORD_DEFAULT));
+$cfg2 = Config::getCurrent($db);
+assert(Auth::attemptLogin('admin', 'initialpw123', $cfg2) === false);
+assert(Auth::attemptLogin('newadmin', 'newpassword456', $cfg2) === true);
+echo "7. Admin credential seed + update OK\n";
+
 echo "ALL SMOKE TESTS PASSED\n";
