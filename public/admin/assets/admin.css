@@ -1,0 +1,21 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f5f5f7; color: #1d1d1f; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: #1d1d1f; color: #fff; }
+.topbar nav a { color: #fff; margin-left: 16px; text-decoration: none; }
+.topbar nav a:hover { text-decoration: underline; }
+.container { max-width: 720px; margin: 24px auto; padding: 0 16px; }
+.login-box { max-width: 360px; margin: 80px auto; padding: 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+form { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+label { display: block; margin-top: 16px; font-weight: 600; font-size: 14px; }
+input, textarea { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
+textarea { resize: vertical; font-family: inherit; }
+button { margin-top: 20px; padding: 10px 20px; background: #0071e3; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+button:hover { background: #0077ed; }
+.actions { margin-top: 8px; }
+.alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; }
+.alert-success { background: #e6f7ec; color: #0a6b2c; }
+.alert-error { background: #fde7e7; color: #a11; }
+.table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+.table th, .table td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #eee; font-size: 14px; }
+.table th { background: #fafafa; }
+.error-text { color: #a11; }
+h2 { font-size: 16px; margin-top: 24px; }

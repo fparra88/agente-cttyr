@@ -1,0 +1,99 @@
+<?php
+/**
+ * Single-row (id=1) agent configuration. Mirrors the pattern already fixed
+ * in vtiger's Settings_AIAssistant_Record_Model / Settings_WhatsAppNotifier
+ * this session: fetch the row unconditionally (NEVER filter by an
+ * active/enabled flag - that bug made a saved row invisible on reload and
+ * caused silent duplicate-row creation), and mask secrets in the UI without
+ * double-encrypting an unchanged resubmission.
+ */
+class Config {
+
+    const MASK = '••••••••';
+    /** @var string[] fields that are encrypted at rest and masked in the UI */
+    public static $secretFields = array('openai_api_key', 'wa_access_token', 'wa_app_secret');
+
+    public static function getCurrent(PDO $db) {
+        $stmt = $db->query('SELECT * FROM config WHERE id = 1');
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($row) {
+            return $row;
+        }
+        return self::defaults();
+    }
+
+    public static function defaults() {
+        return array(
+            'id' => 1,
+            'agent_name' => 'Agente',
+            'system_prompt' => '',
+            'openai_api_key' => '',
+            'openai_model' => 'gpt-4o-mini',
+            'wa_phone_number_id' => '',
+            'wa_access_token' => '',
+            'wa_verify_token' => '',
+            'wa_app_secret' => '',
+            'wa_business_account_id' => '',
+            'updated_at' => null,
+        );
+    }
+
+    /**
+     * Decrypt the secret fields of a config row for internal use (calling
+     * OpenAI/WhatsApp APIs). Never expose the result to the browser.
+     */
+    public static function withDecryptedSecrets(array $row, Crypto $crypto) {
+        foreach (self::$secretFields as $field) {
+            if (!empty($row[$field])) {
+                $row[$field] = $crypto->decrypt($row[$field]);
+            }
+        }
+        return $row;
+    }
+
+    /** @return string MASK if a secret is set, '' otherwise - safe to render in an input value. */
+    public static function maskedForDisplay(array $row, $field) {
+        return !empty($row[$field]) ? self::MASK : '';
+    }
+
+    /**
+     * Save submitted form fields. For each secret field: if the submitted
+     * value is the mask placeholder or empty, keep the existing stored
+     * (already-encrypted) value untouched; if it's already our own
+     * encrypted format (round-tripped programmatically), keep as-is; else
+     * encrypt it fresh. Non-secret fields are stored as submitted.
+     */
+    public static function save(PDO $db, array $input, array $existing, Crypto $crypto) {
+        $plainFields = array('agent_name', 'system_prompt', 'openai_model', 'wa_phone_number_id', 'wa_verify_token', 'wa_business_account_id');
+        $values = array();
+        foreach ($plainFields as $field) {
+            $values[$field] = isset($input[$field]) ? trim((string) $input[$field]) : (string) $existing[$field];
+        }
+
+        foreach (self::$secretFields as $field) {
+            $submitted = isset($input[$field]) ? trim((string) $input[$field]) : '';
+            if ($submitted === self::MASK || $submitted === '') {
+                $values[$field] = $existing[$field];
+            } elseif ($crypto->isEncrypted($submitted)) {
+                $values[$field] = $submitted;
+            } else {
+                $values[$field] = $crypto->encrypt($submitted);
+            }
+        }
+
+        $stmt = $db->prepare(
+            'INSERT INTO config (id, agent_name, system_prompt, openai_api_key, openai_model,
+                wa_phone_number_id, wa_access_token, wa_verify_token, wa_app_secret, wa_business_account_id, updated_at)
+             VALUES (1, :agent_name, :system_prompt, :openai_api_key, :openai_model,
+                :wa_phone_number_id, :wa_access_token, :wa_verify_token, :wa_app_secret, :wa_business_account_id, :updated_at)
+             ON CONFLICT(id) DO UPDATE SET
+                agent_name = :agent_name, system_prompt = :system_prompt, openai_api_key = :openai_api_key,
+                openai_model = :openai_model, wa_phone_number_id = :wa_phone_number_id,
+                wa_access_token = :wa_access_token, wa_verify_token = :wa_verify_token,
+                wa_app_secret = :wa_app_secret, wa_business_account_id = :wa_business_account_id,
+                updated_at = :updated_at'
+        );
+        $values['updated_at'] = gmdate('Y-m-d H:i:s');
+        $stmt->execute($values);
+    }
+}
