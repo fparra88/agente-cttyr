@@ -43,8 +43,20 @@ $saved = isset($_GET['saved']);
                placeholder="Deja en blanco para conservar la actual"
                value="<?php echo htmlspecialchars(Config::maskedForDisplay($config, 'openai_api_key')); ?>">
 
+        <?php $modelIsKnown = array_key_exists($config['openai_model'], Config::$commonModels); ?>
         <label>Modelo</label>
-        <input type="text" name="openai_model" value="<?php echo htmlspecialchars($config['openai_model']); ?>">
+        <select id="openai_model_select">
+            <?php foreach (Config::$commonModels as $modelId => $modelLabel) : ?>
+                <option value="<?php echo htmlspecialchars($modelId); ?>" <?php echo ($modelId === $config['openai_model']) ? 'selected' : ''; ?>>
+                    <?php echo htmlspecialchars($modelLabel); ?>
+                </option>
+            <?php endforeach; ?>
+            <option value="__custom__" <?php echo !$modelIsKnown ? 'selected' : ''; ?>>Otro (escribir manualmente)</option>
+        </select>
+        <input type="text" id="openai_model" name="openai_model" value="<?php echo htmlspecialchars($config['openai_model']); ?>"
+               placeholder="nombre exacto del modelo"
+               style="margin-top:6px; <?php echo $modelIsKnown ? 'display:none;' : ''; ?>">
+        <p class="help-block">Si tu modelo no está en la lista, elige "Otro" y escríbelo exactamente como lo da OpenAI.</p>
 
         <h2>WhatsApp (Meta Cloud API)</h2>
         <label>Phone Number ID</label>
@@ -71,5 +83,18 @@ $saved = isset($_GET['saved']);
         </div>
     </form>
 </div>
+<script>
+document.getElementById('openai_model_select').addEventListener('change', function () {
+    var modelInput = document.getElementById('openai_model');
+    if (this.value === '__custom__') {
+        modelInput.style.display = '';
+        modelInput.value = '';
+        modelInput.focus();
+    } else {
+        modelInput.value = this.value;
+        modelInput.style.display = 'none';
+    }
+});
+</script>
 </body>
 </html>

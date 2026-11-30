@@ -13,6 +13,23 @@ class Config {
     /** @var string[] fields that are encrypted at rest and masked in the UI */
     public static $secretFields = array('openai_api_key', 'wa_access_token', 'wa_app_secret');
 
+    /**
+     * Curated model list for the settings dropdown, so a typo in free text
+     * doesn't quietly break the agent. Mirrors the list already used in
+     * vtiger's Settings > AI Assistant (modules/Settings/AIAssistant/views/Edit.php)
+     * for consistency. The settings form still allows a custom value for
+     * any model not listed here (e.g. a brand new release).
+     */
+    public static $commonModels = array(
+        'gpt-4o-mini' => 'gpt-4o-mini - rápido y económico (recomendado para empezar)',
+        'gpt-4.1-mini' => 'gpt-4.1-mini - económico, mejor razonamiento',
+        'gpt-4o' => 'gpt-4o - mayor calidad',
+        'gpt-4.1' => 'gpt-4.1 - mayor calidad, contexto largo',
+        'gpt-5-mini' => 'gpt-5-mini - razonamiento avanzado, costo medio',
+        'gpt-5' => 'gpt-5 - máxima calidad, costo más alto',
+        'o4-mini' => 'o4-mini - razonamiento, análisis complejos',
+    );
+
     public static function getCurrent(PDO $db) {
         $stmt = $db->query('SELECT * FROM config WHERE id = 1');
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
